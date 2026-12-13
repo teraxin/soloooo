@@ -297,20 +297,27 @@
   .cal-nav:disabled{opacity:.25;cursor:default;}
   .cal-total{font-family:'Orbitron';font-weight:900;font-size:2rem;color:var(--glow);text-shadow:0 0 14px rgba(var(--glow-rgb),.55);}
   .cal-sub{font-size:.82rem;color:var(--text-dim);margin-bottom:18px;}
-  .cal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px;}
-  .cm-h{display:flex;justify-content:space-between;align-items:baseline;font-family:'Orbitron';font-size:.68rem;letter-spacing:.14em;color:var(--text);margin-bottom:7px;}
+  .cal-tools{display:flex;margin-bottom:18px;}
+  .cal-filter{display:inline-flex;align-items:center;gap:9px;background:none;border:1px solid rgba(255,90,78,.55);color:var(--text);
+    font-family:'Orbitron';font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;padding:8px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .cal-filter i{display:block;width:12px;height:12px;border-radius:3px;background:var(--warn);box-shadow:0 0 8px var(--warn);}
+  .cal-filter[aria-pressed="false"]{border-color:var(--line);color:var(--text-dim);}
+  .cal-filter[aria-pressed="false"] i{background:transparent;box-shadow:none;border:1px solid var(--text-dim);}
+  .cal-filter:focus-visible{outline:1px solid var(--glow);outline-offset:2px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 22px;}
+  .cm-h{display:flex;justify-content:space-between;align-items:baseline;font-family:'Orbitron';font-size:.76rem;letter-spacing:.16em;color:var(--text);margin-bottom:9px;}
   .cm-h b{font-weight:500;color:var(--text-dim);letter-spacing:.04em;}
-  .cm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
-  .cd{display:block;aspect-ratio:1;background:#0A141E;border:1px solid rgba(var(--glow-rgb),.1);}
-  .cd.on{background:var(--glow);border-color:var(--glow);box-shadow:0 0 6px rgba(var(--glow-rgb),.8);}
-  .cd.part{background:var(--glow-dim);border-color:rgba(var(--glow-rgb),.7);}
-  .cd.miss{background:var(--warn);border-color:var(--warn);box-shadow:0 0 6px var(--warn);}
-  .cd.rest{border-style:dashed;border-color:rgba(var(--glow-rgb),.28);background:transparent;}
-  .cd.fut{opacity:.35;}
-  .cd.today{outline:1px solid var(--text);outline-offset:1px;}
+  .cm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+  .cd{display:block;aspect-ratio:1;background:#27313C;border:0;border-radius:4px;}
+  .cd.on{background:var(--glow);box-shadow:0 0 9px rgba(var(--glow-rgb),.85);}
+  .cd.part{background:var(--glow-dim);box-shadow:inset 0 0 0 1px rgba(var(--glow-rgb),.75);}
+  .cd.miss{background:var(--warn);box-shadow:0 0 9px var(--warn);}
+  .cd.rest{background:#1E2832;border:1px dashed rgba(var(--glow-rgb),.4);}
+  .cd.fut{background:#171F28;}
+  .cd.today{outline:1.5px solid var(--text);outline-offset:2px;}
   .cal-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:.72rem;color:var(--text-dim);}
   .cal-legend span{display:flex;align-items:center;gap:6px;}
-  .cal-legend .cd{width:11px;aspect-ratio:1;flex-shrink:0;}
+  .cal-legend .cd{width:14px;aspect-ratio:1;flex-shrink:0;}
   .height-val{display:inline-flex;align-items:baseline;gap:5px;}
   .height-sep{color:var(--text-dim);}
 </style>
@@ -461,6 +468,7 @@
       <div class="cal-total" id="calTotal">0</div>
     </div>
     <div class="cal-sub" id="calSub"></div>
+    <div class="cal-tools"><button type="button" class="cal-filter" id="calFilter" aria-pressed="true"><i></i><span id="calFilterLbl">Штрафы</span></button></div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-legend" id="calLegend"></div>
   </div>
@@ -547,7 +555,7 @@ const T={
     msgImported:'[Прогресс восстановлен.]', msgImportFail:'[Файл повреждён или не подходит.]',
     dayNames:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],
     dayTabs:{A:'День A · Толчок',B:'День Б · Спина',C:'День S · Ноги'},
-    awakenTag:'[СИСТЕМА]', awakenTitle:'ПРОБУЖДЕНИЕ ЗАВЕРШЕНО', ranksTitle:'РАНГИ', tabStatus:'СТАТУС', tabCal:'КАЛЕНДАРЬ', calTitle:'ДИСЦИПЛИНА', calSub:'Один квадрат — один день. Горят дни тренировок.', lgDone:'Выполнено', lgPart:'Частично', lgMiss:'Пропуск', lgRest:'Отдых', months:['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'], heightLbl:'РОСТ', heightReq:'рост', cm:'см', rankUpTitle:'РАНГ ПОВЫШЕН', rankUpSub:'Новый ранг:',
+    awakenTag:'[СИСТЕМА]', awakenTitle:'ПРОБУЖДЕНИЕ ЗАВЕРШЕНО', ranksTitle:'РАНГИ', tabStatus:'СТАТУС', tabCal:'КАЛЕНДАРЬ', calTitle:'ДИСЦИПЛИНА', calSub:'Один квадрат — один день. Горят дни тренировок.', calFilter:'Штрафы', lgDone:'Выполнено', lgPart:'Частично', lgMiss:'Пропуск', lgRest:'Отдых', months:['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'], heightLbl:'РОСТ', heightReq:'рост', cm:'см', rankUpTitle:'РАНГ ПОВЫШЕН', rankUpSub:'Новый ранг:',
     awakenSub:'Система подтверждает: ты больше не новичок. С этого момента твой путь официально начат.',
     monarchTag:'[СИСТЕМА]', monarchTitle:'ТЫ СТАЛ МОНАРХОМ',
     monarchSub:'Высший титул достигнут. Выше — некуда. Отсюда начинается не рост уровня, а поддержание величия.',
@@ -582,7 +590,7 @@ const T={
     msgImported:'[Progress restored.]', msgImportFail:'[File is invalid or corrupted.]',
     dayNames:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
     dayTabs:{A:'Day A · Push',B:'Day B · Pull',C:'Day S · Legs'},
-    awakenTag:'[SYSTEM]', awakenTitle:'AWAKENING COMPLETE', ranksTitle:'RANKS', tabStatus:'STATUS', tabCal:'CALENDAR', calTitle:'DISCIPLINE', calSub:'One square per day, lit on the days you trained.', lgDone:'Done', lgPart:'Partial', lgMiss:'Missed', lgRest:'Rest', months:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], heightLbl:'HEIGHT', heightReq:'height', cm:'cm', rankUpTitle:'RANK UP', rankUpSub:'New rank:',
+    awakenTag:'[SYSTEM]', awakenTitle:'AWAKENING COMPLETE', ranksTitle:'RANKS', tabStatus:'STATUS', tabCal:'CALENDAR', calTitle:'DISCIPLINE', calSub:'One square per day, lit on the days you trained.', calFilter:'Penalties', lgDone:'Done', lgPart:'Partial', lgMiss:'Missed', lgRest:'Rest', months:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], heightLbl:'HEIGHT', heightReq:'height', cm:'cm', rankUpTitle:'RANK UP', rankUpSub:'New rank:',
     awakenSub:'The System confirms: you are no longer a novice. Your path has officially begun.',
     monarchTag:'[SYSTEM]', monarchTitle:'YOU HAVE BECOME THE MONARCH',
     monarchSub:'The highest title has been reached. There is nowhere higher — from here it is not about leveling, but about sustaining greatness.',
@@ -1241,6 +1249,7 @@ document.getElementById('goalBtn').addEventListener('click',e=>startHeightEdit('
 
 /* ---------- Вкладки и календарь ---------- */
 let calYear=new Date().getFullYear(), calActive=false;
+function showPen(){return data.settings.showPenalties!==false;}
 function setView(v){
   calActive=(v==='cal');
   document.getElementById('viewMain').hidden=calActive;
@@ -1254,6 +1263,7 @@ function setView(v){
 }
 document.getElementById('tabStatus').addEventListener('click',()=>{if(calActive) setView('main');});
 document.getElementById('tabCal').addEventListener('click',()=>{if(!calActive) setView('cal');});
+document.getElementById('calFilter').addEventListener('click',()=>{data.settings.showPenalties=!showPen(); saveData(); sfx.tick(); renderCalendar();});
 document.getElementById('calPrev').addEventListener('click',()=>{calYear--; sfx.tick(); renderCalendar();});
 document.getElementById('calNext').addEventListener('click',()=>{calYear++; sfx.tick(); renderCalendar();});
 function renderCalendar(){
@@ -1261,6 +1271,8 @@ function renderCalendar(){
   const hk=Object.keys(data.history).sort(), minY=hk.length?Math.min(cy,parseInt(hk[0].slice(0,4),10)):cy;
   calYear=Math.max(minY,Math.min(cy,calYear));
   document.getElementById('calSub').textContent=t.calSub;
+  document.getElementById('calFilterLbl').textContent=t.calFilter;
+  document.getElementById('calFilter').setAttribute('aria-pressed',showPen()?'true':'false');
   document.getElementById('calYear').textContent=calYear;
   document.getElementById('calPrev').disabled=calYear<=minY;
   document.getElementById('calNext').disabled=calYear>=cy;
@@ -1272,7 +1284,7 @@ function renderCalendar(){
       const date=new Date(calYear,m,d), k=keyOf(date), en=data.history[k], dc=doneCount(en);
       let c='cd';
       if(k>tk) c+=' fut';
-      else if(data.missed[k]) c+=' miss';
+      else if(showPen()&&data.missed[k]) c+=' miss';
       else if(dc>=PASS_MIN){c+=' on'; lit++;}
       else if(dc>0||(en&&!en.skipped&&en.extra&&Object.values(en.extra).some(Boolean))) c+=' part';
       else if(isRest(date)) c+=' rest';
@@ -1285,7 +1297,7 @@ function renderCalendar(){
   document.getElementById('calGrid').innerHTML=html;
   document.getElementById('calTotal').textContent=total;
   document.getElementById('calLegend').innerHTML=
-    '<span><i class="cd on"></i>'+t.lgDone+'</span><span><i class="cd part"></i>'+t.lgPart+'</span><span><i class="cd miss"></i>'+t.lgMiss+'</span><span><i class="cd rest"></i>'+t.lgRest+'</span>';
+    '<span><i class="cd on"></i>'+t.lgDone+'</span><span><i class="cd part"></i>'+t.lgPart+'</span>'+(showPen()?'<span><i class="cd miss"></i>'+t.lgMiss+'</span>':'')+'<span><i class="cd rest"></i>'+t.lgRest+'</span>';
 }
 
 /* ---------- Список рангов ---------- */
